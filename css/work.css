@@ -101,3 +101,22 @@ a.auto-card:hover,.auto-card--feature:hover{border-color:rgba(180,77,253,.45);bo
   .auto-grid > *{grid-column:auto!important}
   .work-hero{min-height:auto}
 }
+
+/* ------------------------------------------------ featured case: LIBRE (fanned sheets + ticker) */
+.lw__grid{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(36px,5vw,80px);align-items:center}
+.lw .h-2{margin:10px 0 20px}
+.lw__ticker{position:relative;overflow:hidden;margin:28px 0;padding:12px 0;border-block:1px solid rgba(63,182,194,.25);-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.lw__ticker-in{display:flex;gap:34px;width:max-content;animation:marquee 26s linear infinite}
+.lw__ticker span{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.06em;color:#8fe6ee;white-space:nowrap}
+.lw__ticker span::before{content:"✦";margin-right:34px;color:rgba(180,77,253,.7)}
+.lw__cta{display:flex;flex-wrap:wrap;gap:12px}
+.lw__fan{position:relative;display:block;aspect-ratio:16/11;perspective:1600px}
+.lw__sheet{position:absolute;left:8%;top:10%;width:84%;border-radius:16px;overflow:hidden;border:1px solid var(--line-3);background:#fff;box-shadow:0 40px 80px -30px rgba(0,0,0,.9);
+  transform-origin:50% 120%;transform:rotate(calc((var(--k) - 1) * 7deg)) translateY(calc(var(--k) * -14px)) translateZ(calc(var(--k) * 30px));transition:transform .9s var(--ease)}
+.lw__sheet img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top left}
+.lw__sheet i{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:999px;font-style:normal;font-family:var(--f-mono);font-size:.7rem;color:#fff;background:rgba(5,5,13,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lw__fan:hover .lw__sheet{transform:rotate(calc((var(--k) - 1) * 14deg)) translate(calc((var(--k) - 1) * 70px),calc(var(--k) * -26px)) translateZ(calc(var(--k) * 50px))}
+.lw__fan::after{content:"";position:absolute;inset:20% 10% 0;z-index:-1;border-radius:50%;background:radial-gradient(circle,rgba(63,182,194,.35),transparent 70%);filter:blur(30px)}
+@media (max-width:980px){.lw__grid{grid-template-columns:1fr}.lw__fan{max-width:560px}}
+@media (prefers-reduced-motion:reduce){.lw__ticker-in{animation:none}}
+.lw__copy,.lw__fan{min-width:0}
