@@ -79,3 +79,10 @@
   .fb__stats{grid-template-columns:1fr}
   .tl__card{padding:22px 20px}
 }
+
+/* LIBRE: featured current role */
+.tl__card--feature{border-color:rgba(63,182,194,.45);background:linear-gradient(160deg,rgba(63,182,194,.12),rgba(18,16,42,.6));box-shadow:0 30px 70px -30px rgba(63,182,194,.55)}
+.tl__card--feature .tl__date{color:#8fe6ee}
+.tl__link{margin-top:16px;color:#8fe6ee}
+.inline-link{color:#8fe6ee;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(143,230,238,.4)}
+.inline-link:hover{text-decoration-color:#8fe6ee}
