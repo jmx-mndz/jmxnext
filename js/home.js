@@ -273,14 +273,14 @@
       <article class="browser sc-browser" data-i="${i}" data-lb data-lb-wide="true" data-lb-tag="${esc((b.platform || 'GoHighLevel') + ' · Live build')}" data-lb-title="${esc(b.name)}" data-lb-desc="${esc(b.type + '. ' + b.desc + (b.platform ? ' Designed and coded end-to-end.' : ' Built end-to-end in GoHighLevel — funnel, booking flow and brand design.'))}" data-lb-src="${b.desktop}">
         <div class="browser__bar"><i></i><i></i><i></i><span>${esc(b.host)}</span></div>
         <div class="browser__body"><img src="${b.desktop}" alt="${esc(b.name)} website" ${i ? 'loading="lazy"' : ''}></div>
-        <div class="sc-cap"><b>${esc(b.name)}</b><span>${esc(b.type)}</span><a class="link-arrow" href="${b.url}" target="_blank" rel="noopener">View live site ${J.icons.arrow}</a></div>
+        <div class="sc-cap"><b>${esc(b.name)}</b><span>${esc(b.type)}</span><a class="link-arrow" href="${b.url}" target="_blank" rel="noopener">View live site ${J.icons.arrow}</a>${b.caseStudy ? `<a class="link-arrow" href="${b.caseStudy}">Read the case study ${J.icons.arrow}</a>` : ''}</div>
       </article>`).join('');
     list.innerHTML = builds.map((b, i) => `<li><button type="button" data-i="${i}"><small>${String(i + 1).padStart(2, '0')}</small>${esc(b.name)}</button></li>`).join('');
     screen.innerHTML = builds.map((b, i) => `<img src="${b.mobile}" alt="" ${i ? 'loading="lazy"' : ''}>`).join('');
     J.bind(wrap);
 
     const cards = $$('.sc-browser', wrap), btns = $$('button', list), shots = $$('img', screen);
-    const num = $('#scNum'), desc = $('#scDesc'), link = $('#scLink'), bar = $('#scBar');
+    const num = $('#scNum'), desc = $('#scDesc'), link = $('#scLink'), bar = $('#scBar'), caseBtn = $('#scCase');
     let cur = 0, active = -1;
 
     const setActive = i => {
@@ -289,6 +289,7 @@
       num.textContent = String(i + 1).padStart(2, '0');
       desc.textContent = builds[i].desc;
       link.href = builds[i].url;
+      if (caseBtn) { caseBtn.hidden = !builds[i].caseStudy; if (builds[i].caseStudy) caseBtn.href = builds[i].caseStudy; }
       btns.forEach((b, k) => b.classList.toggle('is-active', k === i));
       shots.forEach((s, k) => s.classList.toggle('is-active', k === i));
     };
@@ -568,4 +569,19 @@
   stack();
   process();
   J.bind();
+
+  /* ===================================== FEATURED CASE · LIBRE iris reveal */
+  function libreCase() {
+    const card = $('#lcCard');
+    if (!card) return;
+    if (reduce) { card.style.setProperty('--r', '150%'); return; }
+    J.onScroll((y, changed) => {
+      if (!changed || window.innerWidth <= 900) return;
+      const t = J.viewProgress(card);
+      const open = clamp((t - 0.08) / 0.4, 0, 1);
+      card.style.setProperty('--r', (18 + open * 132).toFixed(1) + '%');
+      card.style.setProperty('--px', ((t - 0.5) * 2).toFixed(3));
+    });
+  }
+  libreCase();
 })();
