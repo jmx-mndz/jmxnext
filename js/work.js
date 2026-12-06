@@ -39,6 +39,7 @@
           <div><span class="tag">${esc(b.type)}</span><h3>${esc(b.name)}</h3><p>${esc(b.desc)}</p></div>
           <div class="xp__btns">
             <a class="btn btn--primary btn--sm" href="${b.url}" target="_blank" rel="noopener">View live site ${J.icons.arrow}</a>
+            ${b.caseStudy ? `<a class="btn btn--ghost btn--sm" href="${b.caseStudy}">Case study</a>` : ''}
             <button class="btn btn--ghost btn--sm" type="button" data-zoom="${i}">Full screenshot</button>
           </div>
         </div>
