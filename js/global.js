@@ -224,7 +224,8 @@
       contact: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
     };
     const items = [{ href: 'index.html', key: 'index', label: 'Home' }].concat(
-      $$('.nav-links a', nav).map(a => ({ href: a.getAttribute('href'), key: a.dataset.page, label: a.textContent.trim() })));
+      $$('.nav-links > a', nav).map(a => ({ href: a.getAttribute('href'), key: a.dataset.page, label: a.dataset.label || a.textContent.trim() })));
+    const cases = $$('.nav-dd__menu a', nav).map(a => ({ href: a.getAttribute('href'), key: a.dataset.page, html: a.innerHTML, style: a.getAttribute('style') || '' }));
     const scrim = document.createElement('div');
     scrim.className = 'menu-scrim';
     document.body.appendChild(scrim);
@@ -244,6 +245,7 @@
     menu.innerHTML = `
       <div class="menu__glow" aria-hidden="true"></div>
       <div class="menu__head"><span class="menu__label">Navigate</span><span class="menu__status"><i></i>Open to new projects</span></div>
+      ${cases.length ? `<div class="menu__cases"><span class="menu__label">Case studies</span>${cases.map(c => `<a href="${c.href}" class="menu__case${c.key === page ? ' is-active' : ''}" style="${c.style}">${c.html}</a>`).join('')}</div>` : ''}
       <nav class="menu__links" aria-label="Mobile">${items.map((it, i) => `
         <a href="${it.href}" style="--i:${i}" class="${it.key === page ? 'is-active' : ''}"${it.key === page ? ' aria-current="page"' : ''}>
           <span class="menu__num">${String(i + 1).padStart(2, '0')}</span>
@@ -285,6 +287,38 @@
     });
     window.addEventListener('resize', () => { if (window.innerWidth > 1100 && doc.classList.contains('menu-open')) set(false); });
     JMX.closeMenu = () => set(false);
+  }
+
+  /* ---------------------------------------- case-study dropdown + top bar */
+  function initDropdown() {
+    const page = document.body.dataset.page;
+    $$('.nav-dd').forEach(dd => {
+      const btn = $('.nav-dd__btn', dd), menu = $('.nav-dd__menu', dd);
+      if ($$('a', menu).some(a => a.dataset.page === page)) dd.classList.add('is-current');
+      let t;
+      const set = open => { clearTimeout(t); dd.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); };
+      btn.addEventListener('click', e => { e.stopPropagation(); set(!dd.classList.contains('is-open')); });
+      if (finePointer) {
+        dd.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') set(true); });
+        dd.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') t = setTimeout(() => set(false), 180); });
+      }
+      document.addEventListener('click', e => { if (!dd.contains(e.target)) set(false); });
+      dd.addEventListener('keydown', e => { if (e.key === 'Escape') { set(false); btn.focus(); } });
+      dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) set(false); });
+    });
+    const tk = $('.topbar__ticker');
+    if (tk) {
+      const it = $$('a', tk);
+      let i = 0;
+      it[0] && it[0].classList.add('is-on');
+      if (it.length > 1 && !reduce) setInterval(() => {
+        if (document.hidden) return;
+        const a = it[i]; i = (i + 1) % it.length; const b = it[i];
+        a.classList.remove('is-on'); a.classList.add('is-out');
+        b.classList.remove('is-out'); void b.offsetWidth; b.classList.add('is-on');
+        setTimeout(() => a.classList.remove('is-out'), 900);
+      }, 4200);
+    }
   }
 
   /* ================================================== PAGE TRANSITIONS */
@@ -364,6 +398,7 @@
   };
 
   /* ======================================================= SPLIT TEXT */
+  const GRADS = ['grad', 'grad-gold', 'grad-roof', 'ds-serif', 'nc-hl'];
   JMX.split = (root = document) => {
     $$('[data-split]', root).forEach(el => {
       if (el.dataset.splitDone) return;
@@ -378,20 +413,21 @@
               if (!p) return;
               if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
               const w = document.createElement('span'); w.className = 'w';
-              const wi = document.createElement('span'); wi.className = 'wi' + (grad ? ' grad' : '');
+              const wi = document.createElement('span'); wi.className = 'wi' + (grad ? ' ' + grad : '');
               wi.style.setProperty('--wi', n++); wi.textContent = p;
               w.appendChild(wi); frag.appendChild(w);
             });
             child.replaceWith(frag);
           } else if (child.nodeType === 1 && child.tagName !== 'BR') {
-            const g = grad || child.classList.contains('grad');
-            if (child.classList.contains('grad')) child.classList.remove('grad');
-            walk(child, g);
+            const own = GRADS.find(c => child.classList.contains(c));
+            if (own) child.classList.remove(own);
+            walk(child, own || grad);
           }
         });
       };
-      walk(el, el.classList.contains('grad'));
-      if (el.classList.contains('grad')) el.classList.remove('grad');
+      const top = GRADS.find(c => el.classList.contains(c));
+      if (top) el.classList.remove(top);
+      walk(el, top || '');
     });
   };
 
@@ -672,18 +708,18 @@
       });
       count.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
     };
-    const go = i => { idx = clamp(i, 0, n - 1); layout(); };
+    const go = i => { idx = clamp(i, 0, n - 1); layout(); sync(); };
     const vid = el => $('.reel__preview', el);
     function play(el) {
       const v = vid(el);
-      if (!v.getAttribute('src')) { v.src = el.dataset.src; v.preload = 'auto'; }
+      if (!v.getAttribute('src')) { v.src = el.dataset.preview || el.dataset.src; v.preload = 'auto'; }
       v.muted = true;
       const p = v.play();
       if (p && p.then) p.then(() => el.classList.add('is-playing')).catch(() => {});
       else el.classList.add('is-playing');
     }
     function pause(el) { const v = vid(el); if (!v.paused) v.pause(); }
-    const sync = () => items.forEach(el => (inView && !modalOpen && !reduce) ? play(el) : pause(el));
+    const sync = () => items.forEach((el, i) => (inView && !modalOpen && !reduce && Math.abs(i - idx) <= 2) ? play(el) : pause(el));
     items.forEach(el => vid(el).addEventListener('playing', () => el.classList.add('is-playing')));
     if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { rootMargin: '120px 0px', threshold: 0.15 }).observe(root);
     else { inView = true; sync(); }
@@ -758,6 +794,7 @@
     injectChrome();
     initSmoothScroll();
     initNav();
+    initDropdown();
     initTransitions();
     initCursor();
     initModals();

@@ -282,4 +282,60 @@
 
   hero(); pulse(); countdowns(); compare(); stack(); devices(); langFlip();
   chat(); calendars(); pipeline(); map(); fan(); timeline();
+
+  /* --- v2 · consent console: one tag sends the matching form */
+  function consent() {
+    const grid = $('#csGrid'), con = $('#csConsole');
+    if (!grid || !con) return;
+    const T = [['Endolift', 'endolift'], ['Neurotoxin (Botox)', 'neurotoxin'], ['Dermal Filler', 'filler'], ['Biofiller', 'biofiller'], ['PDO Threads', 'pdo-threads'], ['PRP / PEP', 'prp-pep'],
+      ['RF Microneedling', 'rf'], ['Microneedling', 'microneedling'], ['Microdermabrasion', 'microdermabrasion'], ['IPL', 'ipl'], ['Chemical Peel', 'chemical-peel'], ['Facials', 'facial'],
+      ['Laser Acne Subcision', 'acne-subcision'], ['Laser Hair Stimulation', 'hair-stimulation'], ['DioSculpt', 'diosculpt'], ['Injection Lipolysis', 'lipolysis'], ['Lipoaspiration', 'lipoaspiration'],
+      ['IM Vitamin Injections', 'vitamin-shot'], ['IV Therapy', 'iv'], ['LadyLift', 'ladylift'], ['Semaglutide / weight loss', 'glp1'], ['Sermorelin (peptides)', 'sermorelin']];
+    grid.innerHTML = T.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="false">${t[0]}<small>consent-${t[1]}</small></button>`).join('');
+    const btns = $$('button', grid), tags = $('#csTags'), sms = $('#csSms'), mail = $('#csMail'), note = $('#csNote'), steps = $$('#csSteps span');
+    let run = 0, vis = false, auto = true, k = 0;
+    watch(con, v => { vis = v; });
+    const go = async i => {
+      const id = ++run, t = T[i], alive = () => id === run;
+      btns.forEach((b, j) => { b.classList.toggle('is-on', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+      $$('.lb-cs__tag:not(.is-base)', tags).forEach(x => x.remove());
+      [sms, mail, note].forEach(x => x.classList.remove('is-in')); steps.forEach(x => x.classList.remove('is-on'));
+      const step = async (n, ms) => { steps[n].classList.add('is-on'); await wait(reduce ? 0 : ms); return alive(); };
+      const tag = document.createElement('span'); tag.className = 'lb-cs__tag is-new'; tag.textContent = 'consent-' + t[1]; tags.appendChild(tag);
+      if (!await step(0, 600)) return;
+      if (!await step(1, 500)) return;
+      $('p', sms).innerHTML = `Hi Maria, before your ${t[0]} at LIBRE, please read and sign your consent form here: <u>link</u>. It takes about 2 minutes. Reply here with any questions.`;
+      sms.classList.add('is-in'); if (!await step(2, 800)) return;
+      $('b', mail).textContent = `Your ${t[0]} consent form, LIBRE Aesthetics & Wellness`;
+      mail.classList.add('is-in'); if (!await step(3, 700)) return;
+      tag.classList.add('is-out'); if (!await step(4, 500)) return;
+      tag.remove();
+      const sent = document.createElement('span'); sent.className = 'lb-cs__tag is-sent'; sent.textContent = 'consent-sent'; tags.appendChild(sent);
+      $('span', note).textContent = `${t[0]} consent sent`; note.classList.add('is-in');
+      await step(5, 0);
+    };
+    btns.forEach(b => b.addEventListener('click', () => { auto = false; go(+b.dataset.i); }));
+    once(con, async () => {
+      go(0);
+      if (reduce) return;
+      for (;;) { await wait(6200); if (!auto) return; if (!vis) continue; k = (k + 1) % T.length; go(k); }
+    }, .3);
+  }
+
+  /* --- v2 · Clover → Make chain lights module by module */
+  function make() {
+    const box = $('#lbMake');
+    if (!box) return;
+    const nodes = $$('.lb-make__n', box);
+    once(box, async () => {
+      for (;;) {
+        for (const n of nodes) { n.classList.add('is-on'); await wait(reduce ? 0 : 380); }
+        if (reduce) return;
+        await wait(2600);
+        nodes.forEach(n => n.classList.remove('is-on'));
+        await wait(500);
+      }
+    }, .3);
+  }
+  consent(); make();
 })();

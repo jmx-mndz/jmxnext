@@ -584,4 +584,35 @@
     });
   }
   libreCase();
+
+  /* ============================ v2 · NCR video shelf + case cards (videos play only on screen) */
+  function shelf() {
+    const row = $('#shelf');
+    if (!row) return;
+    const items = $$('.shelf__item', row), vids = items.map(b => $('video', b));
+    let loaded = false;
+    const io = ('IntersectionObserver' in window) ? new IntersectionObserver(([en]) => {
+      if (en.isIntersecting) {
+        row.classList.add('is-in');
+        if (!loaded) { vids.forEach(v => { v.src = v.dataset.src; }); loaded = true; }
+        if (!reduce) vids.forEach((v, i) => setTimeout(() => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }, i * 160));
+      } else vids.forEach(v => v.pause());
+    }, { threshold: 0.2 }) : null;
+    if (io) io.observe(row); else row.classList.add('is-in');
+    items.forEach(b => b.addEventListener('click', () => {
+      vids.forEach(v => v.pause());
+      J.openVideo({ src: b.dataset.full, poster: b.dataset.poster, title: b.dataset.title, tag: b.dataset.tag, desc: 'Scripted, designed and edited by Jonathan Mendoza for North City Roofing.' });
+    }));
+    document.addEventListener('jmx:modalclose', () => { if (row.classList.contains('is-in') && !reduce) vids.forEach(v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }); });
+  }
+  function caseCards() {
+    $$('.cx-card video[data-src]').forEach(v => {
+      if (reduce || !('IntersectionObserver' in window)) return;
+      new IntersectionObserver(([en]) => {
+        if (en.isIntersecting) { if (!v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+        else v.pause();
+      }, { threshold: 0.2 }).observe(v.closest('.cx-card'));
+    });
+  }
+  shelf(); caseCards();
 })();
