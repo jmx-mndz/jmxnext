@@ -206,12 +206,22 @@
   /* ============================================= 2. MOUSE-DEPTH PARALLAX */
   function depthParallax(zone, items, k) {
     if (!zone || !items.length || !finePointer || reduce) return;
+    const depths = items.map(el => parseFloat(el.dataset.depth) * k);
+    let r = null, px = 0, py = 0, queued = false;
+    const apply = () => {
+      queued = false;
+      if (!r) return;
+      const x = ((px - r.left) / r.width) * 2 - 1, y = ((py - r.top) / r.height) * 2 - 1;
+      items.forEach((el, i) => { const d = depths[i]; el.style.translate = `${(-x * d).toFixed(1)}px ${(-y * d).toFixed(1)}px`; });
+    };
+    zone.addEventListener('pointerenter', () => { r = zone.getBoundingClientRect(); });
     zone.addEventListener('pointermove', e => {
-      const r = zone.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * 2 - 1, y = ((e.clientY - r.top) / r.height) * 2 - 1;
-      items.forEach(el => { const d = parseFloat(el.dataset.depth) * k; el.style.translate = `${(-x * d).toFixed(1)}px ${(-y * d).toFixed(1)}px`; });
-    });
-    zone.addEventListener('pointerleave', () => items.forEach(el => { el.style.translate = ''; }));
+      px = e.clientX; py = e.clientY;
+      if (!r) r = zone.getBoundingClientRect();
+      if (!queued) { queued = true; requestAnimationFrame(apply); }
+    }, { passive: true });
+    window.addEventListener('scroll', () => { r = null; }, { passive: true });
+    zone.addEventListener('pointerleave', () => { r = null; items.forEach(el => { el.style.translate = ''; }); });
   }
 
   /* ================================================ 3. SCROLL-LIT STATEMENT */

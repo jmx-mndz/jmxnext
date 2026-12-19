@@ -351,11 +351,24 @@
     const ring = $('.cursor'), dot = $('.cursor-dot');
     if (!ring || !dot) return;
     const label = $('span', ring);
-    let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, seen = false;
+    let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, seen = false, running = false, last = 0;
+    /* the ring trails the pointer in its own light loop (frame-rate independent)
+       and sleeps once it has caught up, so it never competes with page effects */
+    const follow = now => {
+      const dt = Math.min(64, now - (last || now)); last = now;
+      const k = 1 - Math.pow(1 - 0.35, dt / 16.7);
+      rx += (mx - rx) * k; ry += (my - ry) * k;
+      ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+      if (Math.abs(mx - rx) < 0.1 && Math.abs(my - ry) < 0.1) { running = false; last = 0; return; }
+      requestAnimationFrame(follow);
+    };
     window.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY;
+      /* the dot is the real pointer: move it right away, no smoothing, no waiting on the page loop */
+      dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
       if (!seen) { seen = true; rx = mx; ry = my; doc.classList.add('has-cursor'); }
+      if (!running) { running = true; requestAnimationFrame(follow); }
     }, { passive: true });
     document.addEventListener('mouseleave', () => doc.classList.remove('has-cursor'));
     document.addEventListener('mouseenter', () => { if (seen) doc.classList.add('has-cursor'); });
@@ -373,11 +386,6 @@
       if (lbl && lbl.dataset.cursor) { label.textContent = lbl.dataset.cursor; ring.classList.add('is-label'); dot.classList.add('is-hidden'); return; }
       ring.classList.add('is-hover');
     });
-    JMX.onScroll(() => {
-      rx = lerp(rx, mx, 0.18); ry = lerp(ry, my, 0.18);
-      ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
-      dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
-    });
   }
 
   /* ========================================================== MAGNETIC */
@@ -387,13 +395,23 @@
       if (el.dataset.mag) return;
       el.dataset.mag = '1';
       const k = parseFloat(el.dataset.strength || 0.28);
-      el.addEventListener('pointermove', e => {
-        const r = el.getBoundingClientRect();
-        const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
-        el.classList.add('is-magnet');
+      let r = null, px = 0, py = 0, queued = false;
+      const apply = () => {
+        queued = false;
+        if (!r) return;
+        const x = px - (r.left + r.width / 2), y = py - (r.top + r.height / 2);
         el.style.translate = `${x * k}px ${y * k * 1.2}px`;
-      });
-      el.addEventListener('pointerleave', () => { el.classList.remove('is-magnet'); el.style.translate = ''; });
+      };
+      /* measure once on enter (before the element moves), not on every mouse move */
+      let sy = 0;
+      el.addEventListener('pointerenter', () => { el.style.translate = ''; r = el.getBoundingClientRect(); sy = window.scrollY; el.classList.add('is-magnet'); });
+      el.addEventListener('pointermove', e => {
+        px = e.clientX; py = e.clientY;
+        if (r && window.scrollY !== sy) { r = null; el.style.translate = ''; }
+        if (!r) { r = el.getBoundingClientRect(); sy = window.scrollY; el.classList.add('is-magnet'); }
+        if (!queued) { queued = true; requestAnimationFrame(apply); }
+      }, { passive: true });
+      el.addEventListener('pointerleave', () => { r = null; el.classList.remove('is-magnet'); el.style.translate = ''; });
     });
   };
 
@@ -495,16 +513,25 @@
         const g = document.createElement('span'); g.className = 'tilt-glare'; g.setAttribute('aria-hidden', 'true');
         card.appendChild(g);
       }
-      card.addEventListener('pointerenter', () => { card.classList.add('is-tilting'); card.style.setProperty('--lift', card.dataset.lift || '-6px'); });
-      card.addEventListener('pointermove', e => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      let r = null, px = 0, py = 0, queued = false;
+      const apply = () => {
+        queued = false;
+        if (!r) return;
+        const x = (px - r.left) / r.width, y = (py - r.top) / r.height;
         card.style.setProperty('--rx', ((0.5 - y) * max).toFixed(2) + 'deg');
         card.style.setProperty('--ry', ((x - 0.5) * max).toFixed(2) + 'deg');
         card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
         card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-      });
+      };
+      let sy = 0;
+      card.addEventListener('pointerenter', () => { r = card.getBoundingClientRect(); sy = window.scrollY; card.classList.add('is-tilting'); card.style.setProperty('--lift', card.dataset.lift || '-6px'); });
+      card.addEventListener('pointermove', e => {
+        px = e.clientX; py = e.clientY;
+        if (!r || window.scrollY !== sy) { r = card.getBoundingClientRect(); sy = window.scrollY; }
+        if (!queued) { queued = true; requestAnimationFrame(apply); }
+      }, { passive: true });
       card.addEventListener('pointerleave', () => {
+        r = null;
         card.classList.remove('is-tilting');
         card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); card.style.setProperty('--lift', '0px');
       });
