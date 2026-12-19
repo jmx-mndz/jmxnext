@@ -441,7 +441,7 @@ html.is-leaving .curtain{transform:translateY(0);transition:transform .7s var(--
 html.is-leaving .curtain::after{opacity:1}
 
 /* ------------------------------------------------------------------ cursor */
-.cursor,.cursor-dot{position:fixed;top:0;left:0;z-index:9998;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .3s}
+.cursor,.cursor-dot{position:fixed;top:0;left:0;z-index:9998;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .3s;will-change:transform;contain:layout style}
 .has-cursor .cursor,.has-cursor .cursor-dot{opacity:1}
 .cursor-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff}
 .cursor{
@@ -457,7 +457,7 @@ html.is-leaving .curtain::after{opacity:1}
 .cursor.is-hover{width:64px;height:64px;margin:-32px 0 0 -32px;border-color:rgba(180,77,253,.8);background:rgba(138,72,254,.12)}
 .cursor.is-label{width:92px;height:92px;margin:-46px 0 0 -46px;border-color:transparent;background:var(--grad);box-shadow:0 10px 40px -8px rgba(138,72,254,.8)}
 .cursor.is-label span{opacity:1;transform:none}
-.cursor.is-down{transform:scale(.85)}
+.cursor.is-down{scale:.85}
 .cursor.is-text{width:3px;height:34px;margin:-17px 0 0 -1.5px;border-radius:2px;background:#fff;border-color:transparent}
 .has-cursor,.has-cursor *{cursor:none!important}
 .cursor-dot.is-hidden{opacity:0!important}
