@@ -441,7 +441,7 @@ html.is-leaving .curtain{transform:translateY(0);transition:transform .7s var(--
 html.is-leaving .curtain::after{opacity:1}
 
 /* ------------------------------------------------------------------ cursor */
-.cursor,.cursor-dot{position:fixed;top:0;left:0;z-index:9998;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .3s;will-change:transform;contain:layout style}
+.cursor,.cursor-dot{position:fixed;top:0;left:0;z-index:2147483647;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .3s;will-change:transform;contain:layout style}
 .has-cursor .cursor,.has-cursor .cursor-dot{opacity:1}
 .cursor-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff}
 .cursor{
